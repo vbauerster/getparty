@@ -79,6 +79,8 @@ func (p Part) newBar(total int64) (*flashBar, error) {
 	var filler mpb.BarFiller
 	if total > 0 {
 		filler = barBuilder.Build()
+	} else if !p.single {
+		panic(errors.New("expected single=true on bar total <= 0"))
 	}
 	bar, err := p.progress.Add(total,
 		filler,
