@@ -102,10 +102,9 @@ func (p Part) newBar(total int64) (*flashBar, error) {
 		mpb.AppendDecorators(
 			decor.ConditionalLazy(total > 0,
 				func() decor.Decorator {
-					return decor.OnCompleteOrOnAbort(decor.EwmaNormalizedETA(
+					return decor.OnCompleteOrOnAbort(decor.EwmaETA(
 						decor.ET_STYLE_MMSS,
 						ewmaAge,
-						decor.FixedIntervalTimeNormalizer(50),
 						decor.WCSyncWidth,
 					), "peak:")
 				},
