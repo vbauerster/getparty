@@ -464,7 +464,7 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 		for range max(cap(progress.totalCh)/3, 1) {
 			wg.Go(func() {
 				var stash int64
-				for n := range progress.totalCh {
+				for n := range (<-chan int64)(progress.totalCh) {
 					if stash == 0 {
 						stash = n
 					} else {
