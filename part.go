@@ -74,9 +74,14 @@ func (b *flashBar) flashTimeout() {
 }
 
 func (p Part) newBar(total int64) (*flashBar, error) {
-	signal := make(chan struct{}, 1)
 	p.logger.Println("Setting bar total:", total)
-	bar, err := p.progress.Add(total, barBuilder.Build(),
+	signal := make(chan struct{}, 1)
+	var filler mpb.BarFiller
+	if total > 0 {
+		filler = barBuilder.Build()
+	}
+	bar, err := p.progress.Add(total,
+		filler,
 		mpb.BarFillerTrim(),
 		mpb.BarPriority(int(p.Id)),
 		mpb.PrependDecorators(
@@ -98,9 +103,12 @@ func (p Part) newBar(total int64) (*flashBar, error) {
 					decor.FixedIntervalTimeNormalizer(50),
 					decor.WCSyncWidth,
 				), "peak:"),
-				decor.OnCompleteOrOnAbort(decor.Name("", decor.WCSyncWidth), "peak:"),
+				decor.OnCompleteOrOnAbort(decor.Name(""), " peak:"),
 			),
-			newEwmaSpeedPeak("%.1f", ewmaAge, decor.WCSyncSpace),
+			decor.Conditional(total > 0,
+				newEwmaSpeedPeak("%.1f", ewmaAge, decor.WCSyncSpace),
+				newEwmaSpeedPeak("%.1f", ewmaAge, decor.WC{C: decor.DextraSpace}),
+			),
 		),
 	)
 	if err != nil {
