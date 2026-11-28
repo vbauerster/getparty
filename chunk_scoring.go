@@ -65,7 +65,8 @@ func (pq *priorityq) update(item *chunkScore) {
 	}
 }
 
-type chunkScoreManager chan scoreManagerQuery
+type chunkScoreServer <-chan scoreManagerQuery
+type chunkScoreClient chan<- scoreManagerQuery
 
 type scoreManagerCmd int
 
@@ -79,7 +80,14 @@ type scoreManagerQuery struct {
 	data any
 }
 
-func (m chunkScoreManager) serve(logger *log.Logger) {
+func newChunkScoreManager(logger *log.Logger) chunkScoreClient {
+	ch := make(chan scoreManagerQuery, 1)
+	server := chunkScoreServer(ch)
+	go server.serve(logger)
+	return chunkScoreClient(ch)
+}
+
+func (m chunkScoreServer) serve(logger *log.Logger) {
 	scores := map[int]*chunkScore{
 		8:  {weight: 1.00},
 		16: {weight: 1.08},
@@ -121,11 +129,11 @@ func (m chunkScoreManager) serve(logger *log.Logger) {
 	}
 }
 
-func (m chunkScoreManager) put(item chunkDatum) {
+func (m chunkScoreClient) put(item chunkDatum) {
 	m <- scoreManagerQuery{cmd: sm_put, data: item}
 }
 
-func (m chunkScoreManager) get() chunkDatum {
+func (m chunkScoreClient) get() chunkDatum {
 	ch := make(chan int)
 	m <- scoreManagerQuery{cmd: sm_get, data: ch}
 	return chunkDatum{size: <-ch}

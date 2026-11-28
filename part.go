@@ -173,15 +173,13 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 		},
 	}
 
-	scoreManager := make(chunkScoreManager, 1)
+	scoreManager := newChunkScoreManager(p.logger)
 	defer func() {
 		close(scoreManager)
 		if bar != nil {
 			bar.Abort(!p.single)
 		}
 	}()
-
-	go scoreManager.serve(p.logger)
 
 	if buf == nil {
 		buf = make([]byte, bufSize)
