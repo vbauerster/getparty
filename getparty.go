@@ -447,7 +447,7 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 			return withStack(err)
 		}
 		if current != 0 {
-			m.loggers[DBUG].Println("Setting total current:", current)
+			m.loggers[DBUG].Println("Setting total bar current:", current)
 			bar.SetCurrent(current)
 			bar.SetRefillCurrent()
 		}
