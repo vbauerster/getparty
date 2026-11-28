@@ -90,24 +90,36 @@ func (p Part) newBar(total int64) (*flashBar, error) {
 				fmt.Sprintf("%s %s", p.name, timeoutMsg),
 				signal,
 			),
-			decor.Conditional(total > 0,
-				decor.OnComplete(decor.NewPercentage("%.2f", decor.WCSyncSpace), "100%"),
-				decor.OnComplete(decor.Spinner([]string{`-`, `\`, `|`, `/`}, decor.WC{C: decor.DextraSpace}), "100%"),
+			decor.ConditionalLazy(total > 0,
+				func() decor.Decorator {
+					return decor.OnComplete(decor.NewPercentage("%.2f", decor.WCSyncSpace), "100%")
+				},
+				func() decor.Decorator {
+					return decor.OnComplete(decor.Spinner([]string{`-`, `\`, `|`, `/`}, decor.WC{C: decor.DextraSpace}), "100%")
+				},
 			),
 		),
 		mpb.AppendDecorators(
-			decor.Conditional(total > 0,
-				decor.OnCompleteOrOnAbort(decor.EwmaNormalizedETA(
-					decor.ET_STYLE_MMSS,
-					ewmaAge,
-					decor.FixedIntervalTimeNormalizer(50),
-					decor.WCSyncWidth,
-				), "peak:"),
-				decor.OnCompleteOrOnAbort(decor.Name(""), " peak:"),
+			decor.ConditionalLazy(total > 0,
+				func() decor.Decorator {
+					return decor.OnCompleteOrOnAbort(decor.EwmaNormalizedETA(
+						decor.ET_STYLE_MMSS,
+						ewmaAge,
+						decor.FixedIntervalTimeNormalizer(50),
+						decor.WCSyncWidth,
+					), "peak:")
+				},
+				func() decor.Decorator {
+					return decor.OnCompleteOrOnAbort(decor.Name(""), " peak:")
+				},
 			),
-			decor.Conditional(total > 0,
-				newEwmaSpeedPeak("%.1f", ewmaAge, decor.WCSyncSpace),
-				newEwmaSpeedPeak("%.1f", ewmaAge, decor.WC{C: decor.DextraSpace}),
+			decor.ConditionalLazy(total > 0,
+				func() decor.Decorator {
+					return newEwmaSpeedPeak("%.1f", ewmaAge, decor.WCSyncSpace)
+				},
+				func() decor.Decorator {
+					return newEwmaSpeedPeak("%.1f", ewmaAge, decor.WC{C: decor.DextraSpace})
+				},
 			),
 		),
 	)
