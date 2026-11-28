@@ -286,11 +286,11 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 				statusPartial = true
 			case <-p.firstResp.ctx.Done():
 				if !statusPartial {
+					statusPartial = true
 					if errors.Is(context.Cause(p.firstResp.ctx), errResponseOK) {
 						// some other part got http.StatusOK first
 						panic(UnexpectedHttpStatusError(http.StatusPartialContent))
 					}
-					statusPartial = true
 				}
 			}
 			if p.output.file == nil {
@@ -312,19 +312,19 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			select {
 			case p.firstResp.id <- p.Id:
 				p.firstResp.cancel(errResponseOK)
+				statusOK = true
+				p.single = true
 				if p.Written != 0 {
 					panic(fmt.Errorf("unexpected written %d on first %s", p.Written, resp.Status))
 				}
 				if bar != nil {
-					panic(errors.New("expected nil bar"))
+					panic(fmt.Errorf("expected nil bar on first %s", resp.Status))
 				}
 				b, err := p.newBar(resp.ContentLength)
 				if err != nil {
 					return false, withStack(err)
 				}
 				bar = b
-				statusOK = true
-				p.single = true
 				p.resetLength(resp.ContentLength)
 			case <-p.firstResp.ctx.Done():
 				if !statusOK && errors.Is(context.Cause(p.firstResp.ctx), errResponsePartial) {
