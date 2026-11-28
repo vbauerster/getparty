@@ -277,15 +277,16 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 
 	session.summary(outputName, m.loggers)
 
-	uncompletedParts, current := session.uncompletedPartsCount(), session.totalWritten()
+	current := session.totalWritten()
+	uncompletedParts := session.uncompletedPartsCount()
 	progress := newProgress(m.Ctx, m.Out, m.Err, uncompletedParts)
 	stateQuery := makeStateQuery(current, session.ContentLength, session.isResumable())
 	ctx, cancel := context.WithCancelCause(m.Ctx)
 	defer func() {
 		cancel(nil)
-		tw := session.totalWritten()
-		state := stateQuery(tw, err)
-		m.loggers[DBUG].Println(state, tw)
+		current := session.totalWritten()
+		state := stateQuery(current, err)
+		m.loggers[DBUG].Println(state, current)
 		switch state {
 		case sessionUncompletedWithAdvance, sessionCompletedWithError:
 			dumpName := outputName
@@ -337,7 +338,7 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 				m.loggers[DBUG].Printf("%q remove: %v", m.opt.SessionName, os.Remove(m.opt.SessionName))
 			}
 			progress.Wait()
-			m.loggers[INFO].Printf("%q saved [%d/%d]", outputName, session.ContentLength, tw)
+			m.loggers[INFO].Printf("%q saved [%d/%d]", outputName, session.ContentLength, current)
 		}
 	}()
 
