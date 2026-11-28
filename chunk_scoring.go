@@ -36,19 +36,19 @@ func (pq priorityq) Swap(i, j int) {
 }
 
 func (pq *priorityq) Push(x any) {
-	b := x.(*chunkScore)
-	b.index = pq.Len()
-	*pq = append(*pq, b)
+	item := x.(*chunkScore)
+	item.index = pq.Len()
+	*pq = append(*pq, item)
 }
 
 func (pq *priorityq) Pop() any {
 	old := *pq
 	n := old.Len()
-	pop := old[n-1]
-	old[n-1] = nil // don't stop the GC from reclaiming the item eventually
-	pop.index = -1 // for safety
+	item := old[n-1]
+	old[n-1] = nil  // don't stop the GC from reclaiming the item eventually
+	item.index = -1 // for safety
 	*pq = old[0 : n-1]
-	return pop
+	return item
 }
 
 func (pq *priorityq) update(item *chunkScore) {
