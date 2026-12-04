@@ -363,13 +363,19 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 		}
 
 		var lt limitTimer
-		var limit func(limitTimer, context.Context) bool
-		var sleep bool
-		if opt.sleep == 0 {
-			limit = limitTimer.nop
+		var start func(*limitTimer, time.Duration)
+		var wait func(limitTimer, context.Context) bool
+		if opt.sleep > 0 {
+			start = (*limitTimer).start
+			wait = limitTimer.wait
+			defer func() {
+				if lt.timer != nil {
+					lt.timer.Stop()
+				}
+			}()
 		} else {
-			limit = limitTimer.wait
-			sleep = true
+			start = (*limitTimer).startNop
+			wait = limitTimer.waitNop
 		}
 		readLimit := int64(chunk.size) * 1024
 		reset := makeReset(strategy, attempt, timer, p.logger)
@@ -384,9 +390,7 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 				break
 			}
 
-			if sleep {
-				lt.timer = time.NewTimer(opt.sleep)
-			}
+			start(&lt, opt.sleep)
 
 			p.Written += nw
 
@@ -397,9 +401,6 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			}
 
 			if nw < readLimit && err == nil {
-				if lt.timer != nil {
-					lt.timer.Stop()
-				}
 				err = io.EOF // src stopped early; must have been EOF
 				p.logger.Println("Break loop:", nw, err.Error())
 				break
@@ -407,7 +408,7 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 
 			chunk.reads++
 
-			if limit(lt, timedCtx) {
+			if wait(lt, timedCtx) {
 				idle += opt.sleep
 				bar.EwmaIncrInt64(0, opt.sleep)
 			}
@@ -468,6 +469,13 @@ type limitTimer struct {
 	timer *time.Timer
 }
 
+func (t *limitTimer) start(sleep time.Duration) {
+	t.timer = time.NewTimer(sleep)
+}
+
+func (*limitTimer) startNop(sleep time.Duration) {
+}
+
 // wait invariant: t.timer != nil
 func (t limitTimer) wait(ctx context.Context) bool {
 	select {
@@ -479,7 +487,7 @@ func (t limitTimer) wait(ctx context.Context) bool {
 	}
 }
 
-func (limitTimer) nop(context.Context) bool {
+func (limitTimer) waitNop(context.Context) bool {
 	return false
 }
 
