@@ -58,7 +58,7 @@ func (pq *priorityq) update(item *chunkScore) {
 		rate := float64(item.success) / float64(total)
 		item.priority = rate * item.weight
 		heap.Fix(pq, item.index)
-	case item.size != 8:
+	case item.size != 4:
 		// same as if success=1 and failure=1
 		item.priority = item.weight / 2
 		heap.Fix(pq, item.index)
@@ -89,10 +89,10 @@ func newChunkScoreManager(logger *log.Logger) chunkScoreClient {
 
 func (m chunkScoreServer) serve(logger *log.Logger) {
 	scores := map[int]*chunkScore{
-		8:  {weight: 1.00},
-		16: {weight: 1.08},
-		32: {weight: 1.16},
-		64: {weight: 1.24},
+		4:  {weight: 1.00},
+		8:  {weight: 1.08},
+		16: {weight: 1.16},
+		32: {weight: 1.24},
 	}
 
 	pq := make(priorityq, len(scores))

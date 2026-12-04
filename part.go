@@ -227,7 +227,7 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			default:
 				p.curTry.Store(uint32(attempt + 1))
 				p.logger.SetPrefix(fmt.Sprintf(prefixFormat, p.name, attempt+1))
-				if chunk.size == 8 && p.Written-written == 0 {
+				if chunk.size == 4 && p.Written-written == 0 {
 					opt.timeout = min(opt.timeout+time.Second, timeout2, maxTimeout*time.Second)
 				}
 				go func(barNotNil bool) {
