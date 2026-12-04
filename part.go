@@ -398,14 +398,10 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 
 			p.Written += nw
 
-			if !p.single {
-				p.progress.incrTotal(nw)
-			} else {
+			if p.single {
 				expProgress.Add(expCurrent, nw)
-				if p.len() <= 0 {
-					// bar.SetTotal should precede bar.EwmaIncrInt64
-					bar.SetTotal(p.Written, false)
-				}
+			} else {
+				p.progress.incrTotal(nw)
 			}
 
 			bar.EwmaIncrInt64(nw, ewmaDur)
