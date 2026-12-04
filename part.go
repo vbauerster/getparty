@@ -385,6 +385,7 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			if nw == 0 && err != nil {
 				p.logger.Println("Zero copy:", err.Error())
 				if errors.Is(err, io.ErrUnexpectedEOF) {
+					time.Sleep(50 * time.Millisecond)
 					continue
 				}
 				break
