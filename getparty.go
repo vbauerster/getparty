@@ -52,7 +52,6 @@ const (
 	maxTimeout          = 60
 	minFragment         = 512
 	refreshRate         = 200
-	bufSize             = 8192
 	hUserAgentKey       = "User-Agent"
 	hContentDisposition = "Content-Disposition"
 	hAcceptRanges       = "Accept-Ranges"
@@ -278,8 +277,7 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 	session.summary(outputName, m.loggers)
 
 	current := session.totalWritten()
-	uncompletedParts := session.uncompletedPartsCount()
-	progress := newProgress(m.Ctx, m.Out, m.Err, uncompletedParts)
+	progress := newProgress(m.Ctx, m.Out, m.Err, session.uncompletedPartsCount())
 	stateQuery := makeStateQuery(current, session.ContentLength, session.isResumable())
 	ctx, cancel := context.WithCancelCause(m.Ctx)
 	defer func() {
@@ -362,16 +360,6 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 		options.sleep,
 	)
 
-	var i uint
-	var chunks [][]byte
-	{
-		row := make([]byte, bufSize*uncompletedParts)
-		for range uncompletedParts {
-			chunks = append(chunks, slices.Clip(row[i:i+bufSize]))
-			i += bufSize
-		}
-		i = 0
-	}
 	var doneCount atomic.Uint32
 	var wg sync.WaitGroup
 	errCh := make(chan error, 1)
@@ -393,8 +381,6 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 		p.firstResp = firstResp
 		p.progress = progress
 		p.logger = log.New(m.Err, fmt.Sprintf(prefixFormat, p.name, 0), log.LstdFlags)
-		buf := chunks[i]
-		i++
 		wg.Add(1) // prefer wg.Add to wg.Go because wg.Done must be called on panic
 		go func() {
 			var err error
@@ -421,7 +407,7 @@ func (m *Cmd) Run(args []string, version, commit string) (err error) {
 				}
 				wg.Done()
 			}()
-			err = p.download(patcher, session.location, options, buf)
+			err = p.download(patcher, session.location, options)
 		}()
 	}
 

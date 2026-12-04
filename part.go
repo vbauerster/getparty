@@ -145,7 +145,7 @@ func (p *Part) init(outputName string) error {
 	return nil
 }
 
-func (p *Part) download(patcher httpRequestPatcher, location string, opt downloadOptions, buf []byte) (err error) {
+func (p *Part) download(patcher httpRequestPatcher, location string, opt downloadOptions) (err error) {
 	var totalElapsed, totalIdle time.Duration
 	defer func() {
 		p.logger.Println("Total Written:", p.Written)
@@ -180,10 +180,6 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			bar.Abort(!p.single)
 		}
 	}()
-
-	if buf == nil {
-		buf = make([]byte, bufSize)
-	}
 
 	timeout2 := opt.timeout * 2
 	strategy := backoff.DefaultStrategy()
@@ -366,7 +362,6 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			return false, withStack(err)
 		}
 
-		var nw int64
 		var lt limitTimer
 		var limit func(limitTimer, context.Context) bool
 		var sleep bool
@@ -379,13 +374,9 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 		readLimit := int64(chunk.size) * 1024
 		reset := makeReset(strategy, attempt, timer, p.logger)
 		for reset(opt.timeout + opt.sleep) {
-			start := time.Now()
-			// p.output doesn't implement io.ReaderFrom which implies buf will be used to perform the copy
-			nw, err = io.CopyBuffer(p.output, io.LimitReader(resp.Body, readLimit), buf)
-			ewmaDur := time.Since(start)
-
+			var nw int64
+			nw, err = io.Copy(p.output, bar.JustProxyReader(io.LimitReader(resp.Body, readLimit)))
 			if nw == 0 && err != nil {
-				bar.EwmaIncrInt64(0, ewmaDur)
 				p.logger.Println("Zero copy:", err.Error())
 				if errors.Is(err, io.ErrUnexpectedEOF) {
 					continue
@@ -404,8 +395,6 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			} else {
 				p.progress.incrTotal(nw)
 			}
-
-			bar.EwmaIncrInt64(nw, ewmaDur)
 
 			if nw < readLimit && err == nil {
 				if lt.timer != nil {
