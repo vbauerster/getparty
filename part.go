@@ -377,7 +377,8 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 			sleep = true
 		}
 		readLimit := int64(chunk.size) * 1024
-		for reset := makeReset(strategy, timer, attempt); reset(opt.timeout + opt.sleep); {
+		reset := makeReset(strategy, attempt, timer, p.logger)
+		for reset(opt.timeout + opt.sleep) {
 			start := time.Now()
 			// p.output doesn't implement io.ReaderFrom which implies buf will be used to perform the copy
 			nw, err = io.CopyBuffer(p.output, io.LimitReader(resp.Body, readLimit), buf)
@@ -493,7 +494,7 @@ func (limitTimer) nop(context.Context) bool {
 	return false
 }
 
-func makeReset(strategy backoff.Strategy, timer *time.Timer, attempt uint) func(time.Duration) bool {
+func makeReset(strategy backoff.Strategy, attempt uint, timer *time.Timer, logger *log.Logger) func(time.Duration) bool {
 	if attempt == 0 {
 		return timer.Reset
 	}
@@ -501,6 +502,7 @@ func makeReset(strategy backoff.Strategy, timer *time.Timer, attempt uint) func(
 	return func(d time.Duration) bool {
 		ok := timer.Reset(d)
 		if ok && count == 1 {
+			logger.Println("Backoff: strategy reset")
 			strategy.Reset()
 		}
 		count++
