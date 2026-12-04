@@ -12,12 +12,12 @@ github.com/jessevdk/go-flags v1.6.1 h1:Cvu5U8UGrLay1rZfv/zP7iLpSHGUZ/Ou68T0iX1bB
 github.com/jessevdk/go-flags v1.6.1/go.mod h1:Mk8T1hIAWpOiJiHa9rJASDK2UGWji0EuPGBnNLMooyc=
 github.com/mattn/go-runewidth v0.0.31 h1:1oCV4ReTlosDBc6rYRw5cL8S/4y8iv5oRl4SJ5IBgwo=
 github.com/mattn/go-runewidth v0.0.31/go.mod h1:3qAiGCV4Koz/yuveO58qUefmUTRm8r0IGEXZ9jeHp/8=
-github.com/vbauerster/backoff/v2 v2.0.1 h1:egElMBNg9/2BwJayixEzA3hHXOhnJfpAV1HTwt4jKco=
-github.com/vbauerster/backoff/v2 v2.0.1/go.mod h1:id+ftXJIHEmjsHxvL6P5X4gW68zNrg3lYdNTH9ST8MI=
+github.com/vbauerster/backoff/v2 v2.0.2 h1:8lA7fY8yL/oYys8UZBOpcn5XAwWDhsmvFqGdUAltrJE=
+github.com/vbauerster/backoff/v2 v2.0.2/go.mod h1:20lSn00ylyhRK5bAde+E5/uF1kdpeV/x52vKjG1K7cQ=
 github.com/vbauerster/cupwriter v0.0.5 h1:pxlPgxPLIebXh8lJPOZmn2TmjPE8+PqJIFkKkr7hI9I=
 github.com/vbauerster/cupwriter v0.0.5/go.mod h1:ptJDgOtLtGZp1gLzycD0TFnZztDhrQdsikG6EAA4xYQ=
-github.com/vbauerster/mpb/v8 v8.16.3 h1:C9AShAmENWKGHRPFU47CGMhVGUkLh38kzK7dcTKcH8g=
-github.com/vbauerster/mpb/v8 v8.16.3/go.mod h1:S4Cat6c3PMnKEE9NXhyhc02DCn60oAeh1+44gr3ujXU=
+github.com/vbauerster/mpb/v8 v8.17.0 h1:HuMyNQgwncvhZh55UdK3FKUTGPY8RlZfnFRObXH1jKg=
+github.com/vbauerster/mpb/v8 v8.17.0/go.mod h1:21HznQmw9JtXl9FoUhbP2zGvCIsdIefCizPdjixBysQ=
 golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=
 golang.org/x/mod v0.43.0/go.mod h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
