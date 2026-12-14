@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -150,7 +151,15 @@ func (s Session) summary(output string, loggers [lEVELS]*log.Logger) {
 		loggers[WARN].Println(message)
 		loggers[DBUG].Println(message)
 	}
-	if output != "" {
-		loggers[INFO].Printf("Saving to: %q", output)
+	if output == "" {
+		return
 	}
+	if filepath.IsAbs(output) {
+		if pwd, err := os.Getwd(); err == nil {
+			if rel, err := filepath.Rel(pwd, output); err == nil && len(rel) < len(output) {
+				output = rel
+			}
+		}
+	}
+	loggers[INFO].Printf("Saving to: %q", output)
 }
