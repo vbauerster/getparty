@@ -374,8 +374,8 @@ func (p *Part) download(patcher httpRequestPatcher, location string, opt downloa
 				}
 			}()
 		} else {
-			start = (*limitTimer).startNop
-			wait = limitTimer.waitNop
+			start = (*limitTimer).nopStart
+			wait = limitTimer.nopWait
 		}
 		readLimit := int64(chunk.size) * 1024
 		reset := makeReset(strategy, attempt, timer, p.logger)
@@ -474,9 +474,6 @@ func (t *limitTimer) start(sleep time.Duration) {
 	t.timer = time.NewTimer(sleep)
 }
 
-func (*limitTimer) startNop(sleep time.Duration) {
-}
-
 // wait invariant: t.timer != nil
 func (t limitTimer) wait(ctx context.Context) bool {
 	select {
@@ -488,7 +485,9 @@ func (t limitTimer) wait(ctx context.Context) bool {
 	}
 }
 
-func (limitTimer) waitNop(context.Context) bool {
+func (*limitTimer) nopStart(sleep time.Duration) {}
+
+func (limitTimer) nopWait(context.Context) bool {
 	return false
 }
 
