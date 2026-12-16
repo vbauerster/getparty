@@ -1064,18 +1064,10 @@ func checkContentMismatch(old, new *Session) error {
 		return fmt.Errorf("output name mismatch: old=%q new=%q", a, b)
 	}
 	if old.ContentType != new.ContentType {
-		return ContentMismatchError[string]{
-			kind: mismatchContentType,
-			old:  old.ContentType,
-			new:  new.ContentType,
-		}
+		return newContentMismatch(mismatchContentType, old.ContentType, new.ContentType)
 	}
 	if old.ContentLength != new.ContentLength {
-		return ContentMismatchError[int64]{
-			kind: mismatchContentLength,
-			old:  old.ContentLength,
-			new:  new.ContentLength,
-		}
+		return newContentMismatch(mismatchContentLength, old.ContentLength, new.ContentLength)
 	}
 	return nil
 }

@@ -91,3 +91,15 @@ func withStack(err error) error {
 		stack: stack,
 	}
 }
+
+func newContentMismatch[T any](kind mismatchType, old, new T) error {
+	switch kind {
+	case mismatchContentType, mismatchContentLength:
+		return ContentMismatchError[T]{
+			kind: kind,
+			old:  old,
+			new:  new,
+		}
+	}
+	panic(errors.New("unsupported mismatch type"))
+}

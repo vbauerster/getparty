@@ -69,12 +69,7 @@ func (s *outFile) checkContentMismatch(written int64) error {
 		return err
 	}
 	if size := stat.Size(); written != size {
-		err := ContentMismatchError[int64]{
-			kind: mismatchContentLength,
-			old:  written,
-			new:  size,
-		}
-		return withMessage(err, s.Name())
+		return withMessage(newContentMismatch(mismatchContentLength, written, size), s.Name())
 	}
 	return nil
 }
