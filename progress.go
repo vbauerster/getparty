@@ -11,6 +11,8 @@ import (
 	"github.com/vbauerster/mpb/v8/decor"
 )
 
+const progressWidth = 60
+
 type progress struct {
 	*mpb.Progress
 	nopBar  *mpb.Bar
@@ -23,7 +25,7 @@ func newProgress(ctx context.Context, out, err io.Writer, plen int) *progress {
 		mpb.WithOutput(out),
 		mpb.WithDebugOutput(err),
 		mpb.WithRefreshRate(refreshRate*time.Millisecond),
-		mpb.WithWidth(64),
+		mpb.WithWidth(progressWidth),
 		mpb.WithQueueLen(plen+3), // +3 to account nopBar totalBar and mergeBar
 	)
 	return &progress{
